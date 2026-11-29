@@ -2,16 +2,16 @@ package com.bea.beacommoncore.utils;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.print.DocFlavor;
 import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Map;
+
 /**
  * JSON⼯具类
  */
@@ -46,8 +46,7 @@ public class JsonUtil {
             return null;
         }
         try {
-            return obj instanceof String ? (String) obj :
-                    OBJECT_MAPPER.writeValueAsString(obj);
+            return obj instanceof String ? (String) obj : OBJECT_MAPPER.writeValueAsString(obj);
         } catch (JsonProcessingException e) {
             log.warn("Parse Object to String error : {}", e.getMessage());
             return null;
@@ -86,6 +85,49 @@ public class JsonUtil {
         }
         try {
             return clazz.equals(String.class) ? (T)str : OBJECT_MAPPER.readValue(str, clazz);
+        } catch (JsonProcessingException e) {
+            log.warn("Parse String to Object error : {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 字符串转换为⾃定义字段转为list,⽀持List嵌套简单对象
+     * @param str json字符串
+     * @param clazz 对象类
+     * @return 对象列表
+     * @param <T> 对象类型
+     */
+    public static <T> List<T> string2List(String str, Class<T> clazz) {
+        if(str == null || str.length() == 0 ||  clazz == null) {
+            return null;
+        }
+        JavaType javaType = OBJECT_MAPPER.getTypeFactory().constructParametricType(List.class, clazz);
+        try {
+            return OBJECT_MAPPER.readValue(str, javaType);
+        } catch (JsonProcessingException e) {
+            log.warn("Parse String to List error : {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 字符串转换为⾃定义字段转为map,⽀持Map嵌套简单对象
+     * @param str str 字符串信息
+     * @param valueClass valueClass value的类别
+     * @return map对象
+     * @param <T> value 的类型
+     */
+    public static <T> Map<String, T> string2Map(String str, Class<T>
+            valueClass){
+        if (str == null || str.isEmpty() || valueClass == null) {
+            return null;
+        }
+        JavaType javaType =
+                OBJECT_MAPPER.getTypeFactory().constructMapType(LinkedHashMap.class,
+                        String.class, valueClass);
+        try {
+            return OBJECT_MAPPER.readValue(str, javaType);
         } catch (JsonProcessingException e) {
             log.warn("Parse String to Object error : {}", e.getMessage());
             return null;
