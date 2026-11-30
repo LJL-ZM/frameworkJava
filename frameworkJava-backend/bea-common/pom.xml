@@ -12,5 +12,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>bea-common-core</module>
+        <module>bea-common-domain</module>
+        <module>bea-common-security</module>
     </modules>
 </project>
