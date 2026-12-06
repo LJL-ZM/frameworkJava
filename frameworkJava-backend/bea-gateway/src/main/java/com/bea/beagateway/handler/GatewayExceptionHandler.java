@@ -3,6 +3,7 @@ package com.bea.beagateway.handler;
 import com.bea.beacommoncore.utils.JsonUtil;
 import com.bea.beacommondomain.domain.R;
 import com.bea.beacommondomain.domain.ResultCode;
+import com.bea.beacommondomain.exception.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.reactive.error.ErrorWebExceptionHandler;
 import org.springframework.context.annotation.Configuration;
@@ -40,14 +41,14 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         if (response.isCommitted()) {
             return Mono.error(ex);
         }
-        int retCode;
-        String retMsg;
+        int retCode = ResultCode.ERROR.getCode();
+        String retMsg = ResultCode.ERROR.getMsg();
         if (ex instanceof NoResourceFoundException) {
             retCode = ResultCode.SERVICE_NOT_FOUND.getCode();
             retMsg = ResultCode.SERVICE_NOT_FOUND.getMsg();
-        } else {
-            retCode = ResultCode.ERROR.getCode();
-            retMsg = ResultCode.ERROR.getMsg();
+        } else if (ex instanceof ServiceException) {
+            retMsg = ex.getMessage();
+            retCode = ((ServiceException) ex).getCode();
         }
 
         // 按照统一状态码的特点，前三位是http状态码。从中截取http状态码

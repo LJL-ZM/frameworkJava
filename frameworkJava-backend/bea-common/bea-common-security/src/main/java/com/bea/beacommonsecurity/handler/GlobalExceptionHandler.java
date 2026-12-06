@@ -2,14 +2,22 @@ package com.bea.beacommonsecurity.handler;
 
 import com.bea.beacommondomain.domain.R;
 import com.bea.beacommondomain.domain.ResultCode;
+import com.bea.beacommondomain.exception.ServiceException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 全局异常处理器
@@ -78,6 +86,75 @@ public class GlobalExceptionHandler {
         setResponseCode(response, ResultCode.SERVICE_NOT_FOUND.getCode());
         return R.fail(ResultCode.SERVICE_NOT_FOUND.getCode(),
                 ResultCode.SERVICE_NOT_FOUND.getMsg());
+    }
+
+    /**
+     * 业务异常
+     *
+     * @param e 异常信息
+     * @param request 请求
+     * @param response 响应
+     * @return 业务异常结果
+     */
+    @ExceptionHandler(ServiceException.class)
+    public R<?> handleServiceException(ServiceException e, HttpServletRequest request,
+                                       HttpServletResponse response) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}',发生业务异常", requestURI, e);
+        setResponseCode(response, e.getCode());
+        return R.fail(e.getCode(), e.getMessage());
+    }
+
+    /**
+     * 参数校验异常（requestBody 校验失败）
+     *
+     * @param e 异常信息
+     * @param request 请求
+     * @param response 响应
+     * @return 异常报文
+     */
+    @ExceptionHandler({MethodArgumentNotValidException.class})
+    public R<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException e,
+                                                      HttpServletRequest request,
+                                                      HttpServletResponse response) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}', 发生参数校验异常", requestURI, e);
+        setResponseCode(response, ResultCode.INVALID_PARA.getCode());
+        String message = joinMessage(e);
+        return R.fail(ResultCode.INVALID_PARA.getCode(), message);
+    }
+
+    /**
+     * 参数校验异常（requestParam / pathVariable 校验失败）
+     *
+     * @param e 异常信息
+     * @param request 请求
+     * @param response 响应
+     * @return 异常报文
+     */
+    @ExceptionHandler({ConstraintViolationException.class})
+    public R<Void> handleConstraintViolationException(ConstraintViolationException e,
+                                                      HttpServletRequest request,
+                                                      HttpServletResponse response) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}', 发生参数校验异常", requestURI, e);
+        setResponseCode(response, ResultCode.INVALID_PARA.getCode());
+        String message = e.getMessage();
+        return R.fail(ResultCode.INVALID_PARA.getCode(), message);
+    }
+
+    /**
+     * 异常消息拼接
+     *
+     * @param e 异常信息
+     * @return 拼接好的异常信息
+     */
+    private String joinMessage(MethodArgumentNotValidException e) {
+        List<ObjectError> allErrors = e.getAllErrors();
+        if (CollectionUtils.isEmpty(allErrors)) {
+            return "";
+        }
+        return allErrors.stream().map(ObjectError::getDefaultMessage).collect(Collectors.joining(", "));
     }
 
     /**
