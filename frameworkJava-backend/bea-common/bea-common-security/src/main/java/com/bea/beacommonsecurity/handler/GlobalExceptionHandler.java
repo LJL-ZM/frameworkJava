@@ -1,5 +1,6 @@
 package com.bea.beacommonsecurity.handler;
 
+import com.bea.beacommondomain.constants.CommonConstants;
 import com.bea.beacommondomain.domain.R;
 import com.bea.beacommondomain.domain.ResultCode;
 import com.bea.beacommondomain.exception.ServiceException;
@@ -33,7 +34,8 @@ public class GlobalExceptionHandler {
      * @param errcode 响应码
      */
     private void setResponseCode(HttpServletResponse response, Integer errcode) {
-        int httpCode = Integer.parseInt(String.valueOf(errcode).substring(0, 3));
+        int httpCode = Integer.parseInt(String.valueOf(errcode)
+                .substring(0, CommonConstants.HTTP_CODE_PREFIX_LENGTH));
         response.setStatus(httpCode);
     }
 
@@ -152,9 +154,10 @@ public class GlobalExceptionHandler {
     private String joinMessage(MethodArgumentNotValidException e) {
         List<ObjectError> allErrors = e.getAllErrors();
         if (CollectionUtils.isEmpty(allErrors)) {
-            return "";
+            return CommonConstants.EMPTY_STR;
         }
-        return allErrors.stream().map(ObjectError::getDefaultMessage).collect(Collectors.joining(", "));
+        return allErrors.stream().map(ObjectError::getDefaultMessage)
+                .collect(Collectors.joining(CommonConstants.DEFAULT_DELIMITER));
     }
 
     /**

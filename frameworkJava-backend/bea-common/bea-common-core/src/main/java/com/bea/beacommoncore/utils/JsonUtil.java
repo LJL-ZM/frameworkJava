@@ -1,5 +1,6 @@
 package com.bea.beacommoncore.utils;
 
+import com.bea.beacommondomain.constants.CommonConstants;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
@@ -29,7 +30,7 @@ public class JsonUtil {
                         .configure(SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS, false)
                         .configure(MapperFeature.USE_ANNOTATIONS, false)
                         .addModule(new JavaTimeModule())
-                        .defaultDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")) //todo 处理魔值
+                        .defaultDateFormat(new SimpleDateFormat(CommonConstants.STANDARD_FORMAT))
                         .serializationInclusion(JsonInclude.Include.NON_NULL)
                         .build();
     }

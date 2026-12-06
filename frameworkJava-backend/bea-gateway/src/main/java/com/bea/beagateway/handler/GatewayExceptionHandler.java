@@ -1,6 +1,7 @@
 package com.bea.beagateway.handler;
 
 import com.bea.beacommoncore.utils.JsonUtil;
+import com.bea.beacommondomain.constants.CommonConstants;
 import com.bea.beacommondomain.domain.R;
 import com.bea.beacommondomain.domain.ResultCode;
 import com.bea.beacommondomain.exception.ServiceException;
@@ -17,7 +18,7 @@ import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 
 /**
  * 网关统一异常处理
@@ -52,7 +53,8 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         }
 
         // 按照统一状态码的特点，前三位是http状态码。从中截取http状态码
-        int httpCode = Integer.parseInt(String.valueOf(retCode).substring(0, 3));
+        int httpCode = Integer.parseInt(String.valueOf(retCode)
+                .substring(0, CommonConstants.HTTP_CODE_PREFIX_LENGTH));
         log.error("[网关异常处理]请求路径:{},异常信息:{}", exchange.getRequest().getPath(), ex.getMessage());
         return webFluxResponseWriter(response, HttpStatus.valueOf(httpCode), retMsg, retCode);
     }
@@ -65,7 +67,7 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         response.setStatusCode(status);
         response.getHeaders().add(HttpHeaders.CONTENT_TYPE, contentType);
         R<?> result = R.fail(code, value.toString());
-        DataBuffer dataBuffer = response.bufferFactory().wrap(JsonUtil.obj2String(result).getBytes(StandardCharsets.UTF_8));
+        DataBuffer dataBuffer = response.bufferFactory().wrap(JsonUtil.obj2String(result).getBytes(Charset.forName(CommonConstants.UTF8)));
         return response.writeWith(Mono.just(dataBuffer));
     }
 }
