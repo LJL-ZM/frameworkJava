@@ -3,6 +3,7 @@ package com.bea.beacommoncore.utils;
 import com.bea.beacommondomain.constants.CommonConstants;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -86,6 +87,25 @@ public class JsonUtil {
         }
         try {
             return clazz.equals(String.class) ? (T)str : OBJECT_MAPPER.readValue(str, clazz);
+        } catch (JsonProcessingException e) {
+            log.warn("Parse String to Object error : {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 字符串转换为自定义对象，支持复杂的泛型嵌套
+     * @param str json字符串
+     * @param valueTypeRef 对象模板信息
+     * @return 对象类对应的对象
+     * @param <T> 对象类
+     */
+    public static <T> T string2Obj(String str, TypeReference<T> valueTypeRef) {
+        if (str == null || str.length() == 0 || valueTypeRef == null) {
+            return null;
+        }
+        try {
+            return OBJECT_MAPPER.readValue(str, valueTypeRef);
         } catch (JsonProcessingException e) {
             log.warn("Parse String to Object error : {}", e.getMessage());
             return null;

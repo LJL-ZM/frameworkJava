@@ -16,6 +16,10 @@ spring:
         namespace: "frameworkjava-${RUN_ENV:dev}"
         server-addr: "${NACOS_ADDR:39.97.254.205:8848}"
         file-extension: yaml
+        shared-configs:
+          - data-id: share-redis-${spring.profiles.active}.yaml
+            group: DEFAULT_GROUP
+            refresh: true
 
 logging:
   pattern:

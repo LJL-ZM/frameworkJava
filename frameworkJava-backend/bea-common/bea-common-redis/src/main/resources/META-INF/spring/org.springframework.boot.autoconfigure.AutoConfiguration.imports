@@ -1,0 +1,2 @@
+com.bea.beacommonredis.config.RedisConfig
+com.bea.beacommonredis.service.RedisService

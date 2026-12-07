@@ -14,5 +14,6 @@
         <module>bea-common-core</module>
         <module>bea-common-domain</module>
         <module>bea-common-security</module>
+        <module>bea-common-redis</module>
     </modules>
 </project>
