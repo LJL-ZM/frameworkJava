@@ -1,2 +1,3 @@
 com.bea.beacommonredis.config.RedisConfig
 com.bea.beacommonredis.service.RedisService
+com.bea.beacommonredis.service.RedissonLockService
