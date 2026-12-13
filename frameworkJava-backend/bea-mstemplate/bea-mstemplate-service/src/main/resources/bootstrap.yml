@@ -20,6 +20,12 @@ spring:
           - data-id: share-redis-${spring.profiles.active}.yaml
             group: DEFAULT_GROUP
             refresh: true
+          - data-id: share-caffeine-${spring.profiles.active}.yaml
+            group: DEFAULT_GROUP
+            refresh: true
+          - data-id: share-rabbitmq-${spring.profiles.active}.yaml
+            group: DEFAULT_GROUP
+            refresh: true
 
 logging:
   pattern:

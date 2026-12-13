@@ -15,5 +15,7 @@
         <module>bea-common-domain</module>
         <module>bea-common-security</module>
         <module>bea-common-redis</module>
+        <module>bea-common-cache</module>
+        <module>bea-common-rabbitmq</module>
     </modules>
 </project>

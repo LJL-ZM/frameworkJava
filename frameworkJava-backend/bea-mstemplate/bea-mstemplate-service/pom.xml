@@ -53,6 +53,16 @@
         </dependency>
         <dependency>
             <groupId>com.bea</groupId>
+            <artifactId>bea-common-cache</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.bea</groupId>
+            <artifactId>bea-common-rabbitmq</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.bea</groupId>
             <artifactId>bea-common-security</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
