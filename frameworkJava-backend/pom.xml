@@ -16,6 +16,7 @@ http://maven.apache.org/xsd/maven-4.0.0.xsd">
         <module>bea-mstemplate</module>
         <module>bea-gateway</module>
         <module>bea-common</module>
+        <module>bea-file</module>
     </modules>
     <version>1.0-SNAPSHOT</version>
     <properties>
